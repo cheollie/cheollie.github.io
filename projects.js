@@ -15,7 +15,19 @@
     const text=esc(p.description);
     return link?.text && /^https:\/\//i.test(link.url || '') ? text.replace(esc(link.text),`<a href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${esc(link.text)}</a>`) : text;
   }
-  const artifacts = p => `<div class="artifact-links">${Object.entries(p.links).map(([label, href]) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join('')}</div>`;
+  function artifactIcon(label,href){
+    const value=`${label} ${href}`.toLowerCase();
+    let shape;
+    if(value.includes('github') || /^(code|repository|repo) /.test(value)) shape='<path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.58 9.58 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/>';
+    else if(value.includes('devpost')) shape='<path d="M7 3h10l5 9-5 9H7L2 12Z"/><path d="M9 7h3a5 5 0 0 1 0 10H9Z"/>';
+    else if(value.includes('figma')) shape='<g stroke="none"><path fill="currentColor" d="M12 2H8.5a3.5 3.5 0 0 0 0 7H12V2Zm0 7H8.5a3.5 3.5 0 0 0 0 7H12V9Zm0 7H8.5a3.5 3.5 0 1 0 3.5 3.5V16Zm0-14h3.5a3.5 3.5 0 0 1 0 7H12V2Z"/><circle fill="currentColor" cx="15.5" cy="12.5" r="3.5"/></g>';
+    else if(value.includes('archive.org') || value.includes('wayback')) shape='<path d="m2 7 10-5 10 5ZM3 21h18M5 9v9m5-9v9m4-9v9m5-9v9"/>';
+    else if(/pdf|download/.test(value)) shape='<path d="M14 2H5v20h14V7Z"/><path d="M14 2v5h5M8 13h8m-8 4h6"/>';
+    else if(/video|youtube|demo/.test(value)) shape='<rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/>';
+    else shape='<path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>';
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shape}</svg>`;
+  }
+  const artifacts = p => `<div class="artifact-links artifact-icons">${Object.entries(p.links).map(([label, href]) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(label)}" aria-label="${esc(label)} — ${esc(p.title)}">${artifactIcon(label,href)}</a>`).join('')}</div>`;
   const tags = p => `<div class="work-tags">${p.tags.slice(0,3).map(t => `<span>${esc(t)}</span>`).join('')}${(p.awards || []).map(a => `<span class="award-tag" title="${esc(a.detail)}" aria-label="Award: ${esc(a.label)}">🏆 ${esc(a.label)}</span>`).join('')}</div>`;
   function media(p) {
     if (p.images.length) return `<img src="${esc(p.coverImage || p.images[0])}" alt="${esc(p.title)} — project preview" loading="lazy" decoding="async">${p.previewLabel ? `<span class="media-caption">${esc(p.previewLabel)}</span>` : ''}`;
@@ -23,7 +35,7 @@
     return `<span class="text-preview"><small>${esc(p.context)}</small><strong>${esc(p.title)}</strong><small>project details ↗</small></span>`;
   }
   function card(p) {
-    return `<article class="work-card"><button class="work-media" data-project="${p.id}" aria-label="Explore ${esc(p.title)}">${media(p)}</button><p class="work-context">${esc(p.context)} <span class="work-year">· ${esc(p.yearLabel || 'c. 2022–23')}</span></p><button class="work-title" data-project="${p.id}">${esc(p.title)}</button><p class="work-description">${description(p)}</p>${tags(p)}${artifacts(p)}</article>`;
+    return `<article class="work-card" data-card-project="${esc(p.id)}" tabindex="0" aria-label="Explore ${esc(p.title)}"><button class="work-media" data-project="${p.id}" aria-label="Explore ${esc(p.title)}">${media(p)}</button><p class="work-context">${esc(p.context)} <span class="work-year">· ${esc(p.yearLabel || 'c. 2022–23')}</span></p><button class="work-title" data-project="${p.id}">${esc(p.title)}</button><p class="work-description">${description(p)}</p>${tags(p)}${artifacts(p)}</article>`;
   }
   const yearValue = p => {
     const m = String(p.yearLabel || '').match(/(20\d{2})(?:[–-](\d{4}|\d{2}))?/);
@@ -53,6 +65,8 @@
     document.querySelectorAll('[data-view]').forEach(a => a.setAttribute('aria-current', a.dataset.view === view ? 'page' : 'false'));
     document.querySelector('#work-count').textContent = projects.filter(p => !p.hiddenFromAll).length;
     if (view === 'all') { renderAll(); return; }
+    if(view==='engineering'){renderEngineering();return;}
+    if(view==='design'){renderDesign();return;}
     let output = shelf('selected', 'selected work', 'A few places to start.', selected(), true);
     if (view === 'overview') {
       output += shelf('products','products & interfaces','Interfaces, workflows, and the people they were made for.',filterItems('products'));
@@ -76,6 +90,56 @@
     const remaining=projects.filter(p=>p.display && inView(p) && !p.hiddenFromAll && !output.includes(`data-project="${p.id}"`));
     output += shelf('other','more work','More from this view.',remaining);
     catalog.innerHTML = output;
+  }
+  function renderDesign(){
+    const categories={products:'UI / UX',brands:'branding & graphics',print:'print & merch',motion:'animation & 3D',studies:'art & spaces'};
+    const category=p=>Object.keys(categories).find(key=>p.shelves?.includes(key)) || (p.group==='motion'?'motion':p.design && ['hackathon','community','personal','coursework'].includes(p.group)?'products':'studies');
+    const rank=p=>Object.keys(categories).indexOf(category(p));
+    const items=projects.filter(p=>!p.hiddenFromAll && inView(p)).sort((a,b)=>rank(a)-rank(b) || (a.selectedOrder?.design ?? 999)-(b.selectedOrder?.design ?? 999) || yearValue(b)-yearValue(a));
+    let active='';
+    catalog.innerHTML=`<div class="design-filters tech-pills" role="group" aria-label="Design disciplines"><button class="tech-pill" data-design-filter="" aria-pressed="true">everything</button>${Object.entries(categories).map(([key,label])=>`<button class="tech-pill" data-design-filter="${key}" aria-pressed="false">${label}</button>`).join('')}</div><p class="catalog-count" id="design-count" role="status"></p><div class="design-grid"></div>`;
+    const update=()=>{
+      const list=items.filter(p=>!active || category(p)===active);
+      catalog.querySelector('.design-grid').innerHTML=list.map(card).join('');
+      document.querySelector('#design-count').textContent=`${list.length} projects`;
+      catalog.querySelectorAll('[data-design-filter]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.designFilter===active)));
+    };
+    catalog.querySelector('.design-filters').addEventListener('click',e=>{const button=e.target.closest('[data-design-filter]');if(button){active=active===button.dataset.designFilter?'':button.dataset.designFilter;update();}});update();
+  }
+  function renderEngineering(){
+    const items=projects.filter(p=>!p.hiddenFromAll && inView(p)).sort((a,b)=>(a.display?.engineeringOrder ?? a.engineeringOrder ?? 999)-(b.display?.engineeringOrder ?? b.engineeringOrder ?? 999));
+    const areas={health:'♡ health',bio:'⌘ bio ML',agents:'✧ AI & agents',web:'▣ web & apps',hardware:'▦ hardware',games:'◇ games'};
+    const sources={hackathon:'hackathons',coursework:'school & research',community:'clubs',personal:'personal projects',competitions:'competitions'};
+    let area='',source='',layout='grid';
+    const pills=(values,kind)=>Object.entries(values).map(([key,label])=>`<button type="button" class="tech-pill ${kind==='area'?'category-'+key:''}" data-tech-${kind}="${esc(key)}" aria-pressed="false">${esc(label)}</button>`).join('');
+    catalog.innerHTML=`<div class="tech-filter-bar"><div class="tech-pills" role="group" aria-label="Filter technical area">${pills(areas,'area')}</div><div class="tech-pills" role="group" aria-label="Filter project source">${pills(Object.fromEntries([...new Set(items.map(p=>p.group))].map(g=>[g,sources[g]||g])),'source')}<button type="button" id="tech-clear" class="tech-pill tech-clear" aria-label="Clear all engineering filters" disabled>× clear</button></div><input id="tech-search" type="search" placeholder="Find a project…" aria-label="Search technical projects"></div><div class="tech-results-toolbar"><p id="tech-count" class="catalog-count" role="status"></p><div class="tech-layout-switch" role="group" aria-label="Project layout"><button type="button" data-tech-layout="list" aria-pressed="false">list</button><button type="button" data-tech-layout="grid" aria-pressed="true">grid</button></div></div><div class="tech-list-heading" aria-hidden="true" hidden><span>#</span><span>project</span><span>area</span><span>links</span><span>year</span></div><div class="engineering-list tech-grid"></div>`;
+    const search=document.querySelector('#tech-search');
+    const update=()=>{
+      const q=search.value.toLowerCase().trim();
+      const list=items.filter(p=>(!area || p.engineeringCategories?.includes(area)) && (!source || p.group===source) && [p.title,p.description,...p.tags].join(' ').toLowerCase().includes(q));
+      catalog.querySelector('.engineering-list').innerHTML=list.map((p,index)=>{
+        const image=p.coverImage||p.images?.[0],selected=p.display?.selectedViews.includes('overview');
+        return `<article class="tech-project ${selected?'engineering-selected':''}" data-card-project="${esc(p.id)}" tabindex="0" aria-label="Explore ${esc(p.title)}"><span class="tech-number">${index+1}</span><div class="tech-project-main">${image?`<button class="tech-thumb" data-project="${esc(p.id)}" aria-label="Explore ${esc(p.title)}"><img src="${esc(image)}" alt="" loading="lazy" decoding="async"></button>`:'<span class="tech-thumb tech-thumb-empty" aria-hidden="true">⌘</span>'}<div class="tech-project-copy"><button class="work-title" data-project="${esc(p.id)}">${esc(p.title)}</button><p class="tech-context">${esc(p.context)}</p><p class="work-description">${description(p)}</p></div></div><div class="engineering-categories">${(p.engineeringCategories||['web']).map(k=>`<span class="category-${esc(k)}">${esc(areas[k]||'')}</span>`).join('')}</div><div class="tech-year-links"><div class="tech-project-links">${artifacts(p)}</div><span class="tech-year">${esc(p.yearLabel)}</span></div></article>`;
+      }).join('') || '<p class="empty-catalog">No projects match these filters.</p>';
+      document.querySelector('#tech-count').textContent=`${list.length} projects`;
+      catalog.querySelectorAll('[data-tech-area]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.techArea===area)));
+      catalog.querySelectorAll('[data-tech-source]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.techSource===source)));
+      document.querySelector('#tech-clear').disabled=!(area||source||q);
+    };
+    catalog.querySelector('.tech-filter-bar').addEventListener('click',e=>{
+      const button=e.target.closest('button');if(!button)return;
+      if(button.hasAttribute('data-tech-area'))area=area===button.dataset.techArea?'':button.dataset.techArea;
+      if(button.hasAttribute('data-tech-source'))source=source===button.dataset.techSource?'':button.dataset.techSource;
+      if(button.id==='tech-clear'){area='';source='';search.value='';}update();
+    });
+    catalog.querySelector('.tech-layout-switch').addEventListener('click',e=>{
+      const button=e.target.closest('[data-tech-layout]');if(!button)return;
+      layout=button.dataset.techLayout;
+      catalog.querySelector('.engineering-list').classList.toggle('tech-grid',layout==='grid');
+      catalog.querySelector('.tech-list-heading').hidden=layout==='grid';
+      catalog.querySelectorAll('[data-tech-layout]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.techLayout===layout)));
+    });
+    search.addEventListener('input',update);update();
   }
   function renderAll(preset = '') {
     const groups = [...new Set(projects.map(p => p.group))];
@@ -201,7 +265,10 @@
   },true);
   document.addEventListener('click',e => {
     const photoTab=e.target.closest('[data-photo-tab]'); if(photoTab) {const section=photoTab.closest('.project-photos');section.querySelectorAll('[data-photo-tab]').forEach(button=>button.setAttribute('aria-pressed',String(button===photoTab)));section.querySelector('.photo-preview').innerHTML=bento(photoTab.dataset.photoTab);return;}
-    const project=e.target.closest('[data-project]'); if(project) openProject(project.dataset.project);
+    const project=e.target.closest('[data-project]');
+    const card=e.target.closest('[data-card-project]');
+    if(project) openProject(project.dataset.project);
+    else if(card && !e.target.closest('a,button,input,select,textarea') && !window.getSelection?.()?.toString()) openProject(card.dataset.cardProject);
     const galleryButton=e.target.closest('[data-gallery]'); if(galleryButton) openGallery(galleryButton.dataset.gallery,Number(galleryButton.dataset.imageIndex || 0));
     const thumb=e.target.closest('[data-thumb]'); if(thumb) showImage(Number(thumb.dataset.thumb));
     const scroll=e.target.closest('[data-scroll]'); if(scroll) scroll.closest('.portfolio-shelf').querySelector('.portfolio-row').scrollBy({left:Number(scroll.dataset.scroll)*500,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
@@ -209,6 +276,9 @@
     const filter=e.target.closest('[data-filter]'); if(filter) {filterView=view;view='all';const url=new URL(location.href);url.search='?view=all';history.pushState({},'',url);renderView();renderAll(filter.dataset.filter);}
     const tab=e.target.closest('[data-view]'); if(tab) {e.preventDefault();view=tab.dataset.view;history.pushState({},'',`?view=${view}`);renderView();}
     if(e.target.id === 'reset-filters') renderAll();
+  });
+  document.addEventListener('keydown',e=>{
+    if((e.key==='Enter' || e.key===' ') && e.target.matches('[data-card-project]')){e.preventDefault();openProject(e.target.dataset.cardProject);}
   });
   function route() {
     const query=new URLSearchParams(location.search);
