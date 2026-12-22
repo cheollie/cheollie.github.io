@@ -18,7 +18,7 @@
   function artifactIcon(label,href){
     const value=`${label} ${href}`.toLowerCase();
     let shape;
-    if(value.includes('github') || /^(code|repository|repo) /.test(value)) shape='<path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.58 9.58 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/>';
+    if(value.includes('github.com/') || /^(code|repository|repo) /.test(value)) shape='<path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.58 9.58 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/>';
     else if(value.includes('devpost')) shape='<path d="M7 3h10l5 9-5 9H7L2 12Z"/><path d="M9 7h3a5 5 0 0 1 0 10H9Z"/>';
     else if(value.includes('figma')) shape='<g stroke="none"><path fill="currentColor" d="M12 2H8.5a3.5 3.5 0 0 0 0 7H12V2Zm0 7H8.5a3.5 3.5 0 0 0 0 7H12V9Zm0 7H8.5a3.5 3.5 0 1 0 3.5 3.5V16Zm0-14h3.5a3.5 3.5 0 0 1 0 7H12V2Z"/><circle fill="currentColor" cx="15.5" cy="12.5" r="3.5"/></g>';
     else if(value.includes('archive.org') || value.includes('wayback')) shape='<path d="m2 7 10-5 10 5ZM3 21h18M5 9v9m5-9v9m4-9v9m5-9v9"/>';
@@ -217,11 +217,29 @@
     showImage(index);
     document.querySelector('#close-image').focus();
   }
+  function caseText(p) {
+    const section = (title, text) => text ? `<h3>${esc(title)}</h3><p>${esc(text)}</p>` : '';
+    const paragraphs = (p.detail || '').split(/\r?\n\s*\r?\n/);
+    if (!p.caseStudy || paragraphs.length < 3) {
+      return section('my contribution', p.role) + section('about the project', p.detail);
+    }
+    const [problem, approach, outcome, ...next] = paragraphs;
+    const [intro, method] = p.caseHeadings || ['the problem', 'how it works'];
+    return section(intro, problem) + `<p>${esc(p.role)}</p>`
+      + section(method, approach) + `<p>${esc(outcome)}</p>`
+      + section('where I’d take it next', next.join(' '));
+  }
+  function caseMetrics(p) {
+    if (!p.metrics?.length) return '';
+    return `<dl class="case-metrics">${p.metrics.map(m =>
+      `<div><dt>${esc(m.label)}</dt><dd>${esc(m.value)}</dd></div>`
+    ).join('')}</dl>`;
+  }
   function detail(p, fullPage = false) {
     const gallery = projectGallery(p);
     const scenes = (p.embeds || []).map(scene => `<section class="project-scene"><h3>${esc(scene.title)}</h3><iframe src="${esc(scene.url)}" title="${esc(scene.title)}" loading="lazy" allow="fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></section>`).join('');
     const related = (p.relatedWork || []).filter(item => projects.some(project => project.id === item.id));
-    return `<div class="panel-body"><p class="work-context">${esc(p.context)} <span class="work-year">· ${esc(p.yearLabel || '')}</span></p><h2 id="panel-title">${esc(p.title)}</h2><p class="panel-description">${description(p)}</p>${tags(p)}${artifacts(p)}${scenes}${gallery}${p.role ? `<h3>my contribution</h3><p>${esc(p.role)}</p>` : ''}${p.detail ? `<h3>about the project</h3><p>${esc(p.detail)}</p>` : ''}${p.technologies?.length ? `<h3>built with</h3><p>${p.technologies.map(esc).join(' · ')}</p>` : ''}${p.references && !p.postGalleries ? `<h3>published posts</h3><div class="artifact-links">${Object.entries(p.references).map(([label,url]) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join('')}</div>` : ''}${related.length ? `<h3>related work</h3><div class="artifact-links">${related.map(item => `<button data-project="${esc(item.id)}">${esc(item.label)} ↗</button>`).join('')}</div>` : ''}${!fullPage ? `<a class="panel-case-link" href="?view=${view}&case=${p.id}">open project page ↗</a>` : ''}</div>`;
+    return `<div class="panel-body${p.caseStudy ? ' case-story' : ''}"><p class="work-context">${esc(p.context)} <span class="work-year">· ${esc(p.yearLabel || '')}</span></p><h2 id="panel-title">${esc(p.title)}</h2><p class="panel-description">${description(p)}</p>${caseMetrics(p)}${p.caseStudy ? '' : tags(p)}${artifacts(p)}${scenes}${gallery}${caseText(p)}${p.technologies?.length ? `<h3>built with</h3><p>${p.technologies.map(esc).join(' · ')}</p>` : ''}${p.references && !p.postGalleries ? `<h3>published posts</h3><div class="artifact-links">${Object.entries(p.references).map(([label,url]) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join('')}</div>` : ''}${related.length ? `<h3>related work</h3><div class="artifact-links">${related.map(item => `<button data-project="${esc(item.id)}">${esc(item.label)} ↗</button>`).join('')}</div>` : ''}${!fullPage ? `<a class="panel-case-link" href="?view=${view}&case=${p.id}">open project page ↗</a>` : ''}</div>`;
   }
   function openProject(id, updateURL = true) {
     let p = projects.find(p => p.id === id); if (!p) return;
