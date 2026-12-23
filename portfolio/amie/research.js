@@ -24,6 +24,12 @@
   const miniCard=p=>`<a class="mini-card" href="#project-${esc(p.id)}" aria-haspopup="dialog">
     <strong>${esc(p.title)}</strong><small>${context(p)}</small>
     <span aria-hidden="true">↗</span></a>`;
+  function linkedProblem(text, link) {
+    const copy = esc(text);
+    if (!link?.label || !/^https:\/\//i.test(link.url)) return copy;
+    const label = esc(link.label);
+    return copy.replace(label, () => `<a class="case-reference" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${label}</a>`);
+  }
   const details=p=>`
     <h2 id="panel-title">${esc(p.title)}</h2>
     <p class="project-context">${context(p)}</p>
@@ -33,12 +39,13 @@
     ${figure(p.image,p.imageCaption || p.title)}
     ${safe(p.video)?`<video controls preload="none" src="${esc(safe(p.video))}"></video>`:''}
     ${p.features?.length?`<h3>${esc(p.featureTitle)}</h3><ul class="case-features">${p.features.map(([label,text])=>`<li><strong>${esc(label)}</strong> ${esc(text)}</li>`).join('')}</ul>`:''}
-    ${p.contribution?`<h3>${esc(p.methodTitle || 'How it works')}</h3>${p.problem?`<p>${esc(p.problem)}</p>`:''}<p>${esc(p.contribution)}</p>${p.method?`<p>${esc(p.method)}</p>`:''}`:''}
-    ${(p.sections||[]).map(s=>`<h3>${esc(s.title)}</h3>${s.steps ? `<ol class="case-flow">${s.steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol>` : ''}${s.paragraphs.map(t=>`<p>${esc(t)}</p>`).join('')}`).join('')}
+    ${p.contribution?`<h3>${esc(p.methodTitle || 'How it works')}</h3>${p.problem?`<p>${linkedProblem(p.problem,p.problemLink)}</p>`:''}<p>${esc(p.contribution)}</p>${p.method?`<p>${esc(p.method)}</p>`:''}`:''}
+    ${(p.sections||[]).map(s=>`<h3>${esc(s.title)}</h3>${s.paragraphs.map(t=>`<p>${esc(t)}</p>`).join('')}`).join('')}
     ${p.result?`<h3>${esc(p.outcomeTitle || 'Results')}</h3><p>${esc(p.result)}</p>`:''}
     ${p.scores?`<table><caption>Four-fold mean MRRMSE · lower is better</caption><thead><tr><th>Method</th><th>Score</th></tr></thead><tbody>${p.scores.map(row=>`<tr><th scope="row">${esc(row[0])}</th><td>${esc(row[1])}</td></tr>`).join('')}</tbody></table>`:''}
     ${(p.figures||[]).map(f=>figure(f.src,f.caption)).join('')}
-    ${p.vision?`<h3>Where I’d take it next</h3><p>${esc(p.vision)}</p>`:''}`;
+    ${p.vision?`<h3>Where I’d take it next</h3><p>${esc(p.vision)}</p>`:''}
+    ${p.footnote?`<aside class="case-footnote">${esc(p.footnote)}</aside>`:''}`;
   function bindPanel(projects){
     const panel=document.querySelector('#project-panel');
     const expand=document.querySelector('#expand');

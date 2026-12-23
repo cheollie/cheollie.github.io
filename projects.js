@@ -217,6 +217,12 @@
     showImage(index);
     document.querySelector('#close-image').focus();
   }
+  function linkedProblem(text, link) {
+    const copy = esc(text);
+    if (!link?.label || !/^https:\/\//i.test(link.url)) return copy;
+    const label = esc(link.label);
+    return copy.replace(label, () => `<a class="case-reference" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${label}</a>`);
+  }
   function caseText(p) {
     const section = (title, text) => text ? `<h3>${esc(title)}</h3><p>${esc(text)}</p>` : '';
     const paragraphs = (p.detail || '').split(/\r?\n\s*\r?\n/);
@@ -228,10 +234,11 @@
     if (p.features?.length) {
       return `<h3>${esc(intro)}</h3><ul class="case-features">${p.features.map(([label, text]) =>
         `<li><strong>${esc(label)}</strong> ${esc(text)}</li>`).join('')}</ul>`
-        + section(method, problem) + `<p>${esc(p.role)}</p><p>${esc(approach)}</p>`
-        + (p.sections || []).map(s => `<h3>${esc(s.title)}</h3>${s.steps ? `<ol class="case-flow">${s.steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol>` : ''}${s.paragraphs.map(t => `<p>${esc(t)}</p>`).join('')}`).join('')
+        + `<h3>${esc(method)}</h3><p>${linkedProblem(problem, p.problemLink)}</p><p>${esc(p.role)}</p><p>${esc(approach)}</p>`
+        + (p.sections || []).map(s => `<h3>${esc(s.title)}</h3>${s.paragraphs.map(t => `<p>${esc(t)}</p>`).join('')}`).join('')
         + section(p.outcomeTitle || 'Results', outcome)
-        + section('Where I’d take it next', next.join(' '));
+        + section('Where I’d take it next', next.join(' '))
+        + (p.footnote ? `<aside class="case-footnote">${esc(p.footnote)}</aside>` : '');
     }
     return section(intro, problem) + `<p>${esc(p.role)}</p>`
       + section(method, approach) + `<p>${esc(outcome)}</p>`
