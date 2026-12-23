@@ -229,7 +229,7 @@
       return `<h3>${esc(intro)}</h3><ul class="case-features">${p.features.map(([label, text]) =>
         `<li><strong>${esc(label)}</strong> ${esc(text)}</li>`).join('')}</ul>`
         + section(method, problem) + `<p>${esc(p.role)}</p><p>${esc(approach)}</p>`
-        + (p.sections || []).map(s => `<h3>${esc(s.title)}</h3>${s.paragraphs.map(t => `<p>${esc(t)}</p>`).join('')}`).join('')
+        + (p.sections || []).map(s => `<h3>${esc(s.title)}</h3>${s.steps ? `<ol class="case-flow">${s.steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol>` : ''}${s.paragraphs.map(t => `<p>${esc(t)}</p>`).join('')}`).join('')
         + section(p.outcomeTitle || 'Results', outcome)
         + section('Where I’d take it next', next.join(' '));
     }

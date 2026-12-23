@@ -156,6 +156,13 @@
 .case-story .case-features li{margin:7px 0;padding-left:3px}
 .case-story .case-features li::marker{color:#c89200}
 .case-story .case-features strong{font-weight:600;color:#28251f}
+.case-story .case-flow{display:flex;align-items:stretch;gap:21px;list-style:none;margin:14px 0;padding:0}
+.case-story .case-flow li{position:relative;display:grid;place-items:center;flex:1;min-width:0;padding:9px 5px;border:1px solid #eadcb7;border-radius:8px;background:#fffaf0;text-align:center;font:500 13px/1.4 Inter,sans-serif;color:#423720}
+.case-story .case-flow li+li::before{content:"→";position:absolute;right:100%;width:21px;color:#906600}
+@media(max-width:560px){
+  .case-story .case-flow{flex-direction:column}
+  .case-story .case-flow li+li::before{content:"↓";bottom:100%;right:calc(50% - 10px);line-height:21px}
+}
 .case-metrics:has(>div:nth-child(4)){display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 .case-metrics:has(>div:nth-child(4)) div{padding:0;border:0}
 @container (min-width:520px){.case-metrics:has(>div:nth-child(4)){grid-template-columns:repeat(4,1fr)}}

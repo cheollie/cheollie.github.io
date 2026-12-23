@@ -34,7 +34,7 @@
     ${safe(p.video)?`<video controls preload="none" src="${esc(safe(p.video))}"></video>`:''}
     ${p.features?.length?`<h3>${esc(p.featureTitle)}</h3><ul class="case-features">${p.features.map(([label,text])=>`<li><strong>${esc(label)}</strong> ${esc(text)}</li>`).join('')}</ul>`:''}
     ${p.contribution?`<h3>${esc(p.methodTitle || 'How it works')}</h3>${p.problem?`<p>${esc(p.problem)}</p>`:''}<p>${esc(p.contribution)}</p>${p.method?`<p>${esc(p.method)}</p>`:''}`:''}
-    ${(p.sections||[]).map(s=>`<h3>${esc(s.title)}</h3>${s.paragraphs.map(t=>`<p>${esc(t)}</p>`).join('')}`).join('')}
+    ${(p.sections||[]).map(s=>`<h3>${esc(s.title)}</h3>${s.steps ? `<ol class="case-flow">${s.steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol>` : ''}${s.paragraphs.map(t=>`<p>${esc(t)}</p>`).join('')}`).join('')}
     ${p.result?`<h3>${esc(p.outcomeTitle || 'Results')}</h3><p>${esc(p.result)}</p>`:''}
     ${p.scores?`<table><caption>Four-fold mean MRRMSE · lower is better</caption><thead><tr><th>Method</th><th>Score</th></tr></thead><tbody>${p.scores.map(row=>`<tr><th scope="row">${esc(row[0])}</th><td>${esc(row[1])}</td></tr>`).join('')}</tbody></table>`:''}
     ${(p.figures||[]).map(f=>figure(f.src,f.caption)).join('')}
