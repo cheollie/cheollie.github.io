@@ -225,6 +225,14 @@
     }
     const [problem, approach, outcome, ...next] = paragraphs;
     const [intro, method] = p.caseHeadings || ['the problem', 'how it works'];
+    if (p.features?.length) {
+      return `<h3>${esc(intro)}</h3><ul class="case-features">${p.features.map(([label, text]) =>
+        `<li><strong>${esc(label)}</strong> ${esc(text)}</li>`).join('')}</ul>`
+        + section(method, problem) + `<p>${esc(p.role)}</p><p>${esc(approach)}</p>`
+        + (p.sections || []).map(s => `<h3>${esc(s.title)}</h3>${s.paragraphs.map(t => `<p>${esc(t)}</p>`).join('')}`).join('')
+        + section(p.outcomeTitle || 'Results', outcome)
+        + section('Where I’d take it next', next.join(' '));
+    }
     return section(intro, problem) + `<p>${esc(p.role)}</p>`
       + section(method, approach) + `<p>${esc(outcome)}</p>`
       + section('where I’d take it next', next.join(' '));

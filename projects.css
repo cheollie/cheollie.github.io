@@ -151,3 +151,11 @@
  .case-metrics dd{font-size:clamp(16px,5.25cqi,21px)}
  .case-metrics dt{font-size:11px}
 }
+
+.case-story .case-features{list-style:disc outside;margin:10px 0 18px;padding-left:18px;font-size:14px;line-height:1.6;color:#534d42}
+.case-story .case-features li{margin:7px 0;padding-left:3px}
+.case-story .case-features li::marker{color:#c89200}
+.case-story .case-features strong{font-weight:600;color:#28251f}
+.case-metrics:has(>div:nth-child(4)){display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.case-metrics:has(>div:nth-child(4)) div{padding:0;border:0}
+@container (min-width:520px){.case-metrics:has(>div:nth-child(4)){grid-template-columns:repeat(4,1fr)}}

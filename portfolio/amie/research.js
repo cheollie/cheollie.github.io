@@ -27,12 +27,15 @@
   const details=p=>`
     <h2 id="panel-title">${esc(p.title)}</h2>
     <p class="project-context">${context(p)}</p>
-    <p>${esc(p.overview || p.summary || p.description)}</p>${skills(p)}${links(p.links)}
+    <p>${esc(p.overview || p.summary || p.description)}</p>
+    ${p.metrics?.length?`<dl class="research-metrics">${p.metrics.map(m=>`<div><dt>${esc(m.label)}</dt><dd>${esc(m.value)}</dd></div>`).join('')}</dl>`:''}
+    ${skills(p)}${links(p.links)}
     ${figure(p.image,p.imageCaption || p.title)}
     ${safe(p.video)?`<video controls preload="none" src="${esc(safe(p.video))}"></video>`:''}
-    ${p.contribution?`<h3>How it works</h3><p>${esc(p.contribution)}</p>${p.method?`<p>${esc(p.method)}</p>`:''}`:''}
-    ${p.architecture?`<ol class="flow">${p.architecture.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
-    ${p.result?`<h3>Results</h3><p>${esc(p.result)}</p>`:''}
+    ${p.features?.length?`<h3>${esc(p.featureTitle)}</h3><ul class="case-features">${p.features.map(([label,text])=>`<li><strong>${esc(label)}</strong> ${esc(text)}</li>`).join('')}</ul>`:''}
+    ${p.contribution?`<h3>${esc(p.methodTitle || 'How it works')}</h3>${p.problem?`<p>${esc(p.problem)}</p>`:''}<p>${esc(p.contribution)}</p>${p.method?`<p>${esc(p.method)}</p>`:''}`:''}
+    ${(p.sections||[]).map(s=>`<h3>${esc(s.title)}</h3>${s.paragraphs.map(t=>`<p>${esc(t)}</p>`).join('')}`).join('')}
+    ${p.result?`<h3>${esc(p.outcomeTitle || 'Results')}</h3><p>${esc(p.result)}</p>`:''}
     ${p.scores?`<table><caption>Four-fold mean MRRMSE · lower is better</caption><thead><tr><th>Method</th><th>Score</th></tr></thead><tbody>${p.scores.map(row=>`<tr><th scope="row">${esc(row[0])}</th><td>${esc(row[1])}</td></tr>`).join('')}</tbody></table>`:''}
     ${(p.figures||[]).map(f=>figure(f.src,f.caption)).join('')}
     ${p.vision?`<h3>Where I’d take it next</h3><p>${esc(p.vision)}</p>`:''}`;
@@ -85,6 +88,11 @@
     if(previousHash)document.getElementById(previousHash.slice(1))?.scrollIntoView();
   }
   function render(data){
+    const resume=document.querySelector('#research-resume');
+    if(safe(data.resume)){
+      resume.href=safe(data.resume);
+      resume.hidden=false;
+    }
     const projects=new Map([...data.timeline,...data.projects,...data.supporting].map(p=>[p.id,p]));
     const featured=new Set(data.featured || data.selected);
     document.querySelector('#selected-work').innerHTML=data.selected.filter(id=>projects.has(id)).map(id=>card(projects.get(id),featured.has(id))).join('');
